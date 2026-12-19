@@ -9,6 +9,28 @@ An invisible Home Assistant dashboard card that shows a pop-up with a fresh came
 - A tap closes it, otherwise it closes after 60 seconds. Each ring opens it once.
 - Takes no space on the dashboard; it is visible only in the editor.
 
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+### Home Assistant 2026.11 and newer (Marketplace)
+
+[![Open Marketplace repository on My Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=yannick80&repository=ha-house-doorbell-card&category=plugin)
+
+Or go to **Settings** > **Marketplace** > **Add from link**, enter `https://github.com/yannick80/ha-house-doorbell-card` (type **Dashboard**), install, and reload the browser.
+
+### Home Assistant 2026.10 and older (HACS)
+
+[![Open in HACS on My Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=yannick80&repository=ha-house-doorbell-card&category=plugin)
+
+In HACS, add `https://github.com/yannick80/ha-house-doorbell-card` as a custom repository of type **Dashboard**, download it, and reload the browser.
+
+### Manual installation
+
+1. Download `house-doorbell-card.js` from the [latest release](https://github.com/yannick80/ha-house-doorbell-card/releases/latest) to `config/www/`.
+2. Under **Settings** > **Dashboards** > three dots > **Resources**, add `/local/house-doorbell-card.js?v=0.1.0` as **JavaScript module**.
+3. Reload the browser. Raise the `?v=` number after each update.
+<!-- ha-marketplace:exclude-end -->
+
 ## Configuration
 
 ```yaml
