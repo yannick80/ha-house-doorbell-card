@@ -9,6 +9,12 @@ An invisible Home Assistant dashboard card that shows a pop-up with a fresh came
 - A tap closes it, otherwise it closes after 60 seconds. Each ring opens it once.
 - Takes no space on the dashboard; it is visible only in the editor.
 
+## Installation
+
+HACS → three-dot menu → *Custom repositories* → add `https://github.com/yannick80/ha-house-doorbell-card` with type *Dashboard*, then download **House Doorbell Card** and reload the browser.
+
+Without HACS: copy `dist/house-doorbell-card.js` to `config/www/` and add `/local/house-doorbell-card.js?v=0.1.0` as a dashboard resource (type *JavaScript module*).
+
 ## Configuration
 
 ```yaml
