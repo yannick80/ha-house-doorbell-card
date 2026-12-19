@@ -5,7 +5,7 @@ An invisible Home Assistant dashboard card that shows a pop-up with a fresh came
 ![Pop-up: the front door is ringing (drawn visitor)](docs/preview.png)
 
 - Opens on every screen that shows the dashboard, or only for the users you name.
-- Shows a picture only if it belongs to this ring, never an old one.
+- Shows a picture only if it belongs to this ring, never an old one, and only one picture per ring.
 - A tap closes it, otherwise it closes after 60 seconds. Each ring opens it once.
 - Takes no space on the dashboard; it is visible only in the editor.
 
@@ -27,7 +27,7 @@ In HACS, add `https://github.com/yannick80/ha-house-doorbell-card` as a custom r
 ### Manual installation
 
 1. Download `house-doorbell-card.js` from the [latest release](https://github.com/yannick80/ha-house-doorbell-card/releases/latest) to `config/www/`.
-2. Under **Settings** > **Dashboards** > three dots > **Resources**, add `/local/house-doorbell-card.js?v=0.1.0` as **JavaScript module**.
+2. Under **Settings** > **Dashboards** > three dots > **Resources**, add `/local/house-doorbell-card.js?v=0.1.1` as **JavaScript module**.
 3. Reload the browser. Raise the `?v=` number after each update.
 <!-- ha-marketplace:exclude-end -->
 
@@ -53,6 +53,8 @@ The card only shows pictures. A battery camera usually has to be told to take on
       - button.front_door_snapshot
   continue_on_error: true
 ```
+
+If the camera sends both a motion picture and a snapshot (attribute `last_image_source`), the card shows the snapshot. The motion picture is used only if there is no snapshot within 10 seconds.
 
 A picture belongs to the ring if the camera's attribute `last_image_timestamp` is at most 10 seconds older. Cameras without it: the card loads whatever picture is there after 7 seconds.
 
