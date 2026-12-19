@@ -9,7 +9,7 @@
 (function () {
 "use strict";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const CARD = "house-doorbell-card";
 
 // An older ring (or one from the future) opens nothing, so a reconnect or a
@@ -20,6 +20,9 @@ const RING_WINDOW_MS = 60000;
 const PICTURE_BEFORE_MS = 10000;
 // Cameras without last_image_timestamp: load whatever is there after this time.
 const FALLBACK_MS = 7000;
+// The motion picture often arrives just before the snapshot. Only one is shown:
+// the snapshot, or the motion picture if there is no snapshot by this time.
+const SNAPSHOT_WAIT_MS = 10000;
 const NO_PICTURE_MS = 25000;
 const PICTURE_SIZE = 800;
 
@@ -75,20 +78,20 @@ function userAllowed(hass, users) {
 }
 
 // The camera's picture if it belongs to this ring: { url, time, source }, else null.
-// `shown`: the picture on screen. A snapshot (taken after the ring) is not
-// replaced by the motion picture, which arrives later but was taken earlier.
-function pickPicture(cam, ring, shown, now) {
+// `tried`: the picture that is loading or could not be loaded.
+function pickPicture(cam, ring, tried, now) {
   const a = (cam && cam.attributes) || {};
   if (!a.entity_picture) return null;
   const sep = a.entity_picture.indexOf("?") === -1 ? "?" : "&";
   const url = `${a.entity_picture}${sep}width=${PICTURE_SIZE}&height=${PICTURE_SIZE}&t=`;
   if (!a.last_image_timestamp) {
-    return shown || now - ring < FALLBACK_MS ? null : { url: url + ring, time: ring, source: "" };
+    return tried || now - ring < FALLBACK_MS ? null : { url: url + ring, time: ring, source: "" };
   }
   const time = Date.parse(a.last_image_timestamp);
   if (!isFinite(time) || time < ring - PICTURE_BEFORE_MS) return null;
   const source = String(a.last_image_source || "");
-  if (shown && (time <= shown.time || (shown.source === "snapshot" && source !== "snapshot"))) return null;
+  if (source === "motion" && now - ring < SNAPSHOT_WAIT_MS) return null;
+  if (tried && (time <= tried.time || (tried.source === "snapshot" && source !== "snapshot"))) return null;
   return { url: url + time, time: time, source: source };
 }
 
@@ -213,7 +216,8 @@ function updatePopup(hass) {
   if (!p || !p.pic || !hass) return;
   p.hass = hass;
   const now = Date.now();
-  const next = pickPicture(hass.states[p.bell.camera], p.ring, p.loading || p.shown, now);
+  // one picture per ring: what is on screen stays
+  const next = p.img ? null : pickPicture(hass.states[p.bell.camera], p.ring, p.loading || p.shown, now);
   if (next) {
     p.loading = next;
     const img = el("img");
@@ -222,7 +226,6 @@ function updatePopup(hass) {
       if (popup !== p || p.loading !== next) return;
       p.loading = null;
       p.shown = next;
-      if (p.img) p.pic.removeChild(p.img);
       p.img = p.pic.appendChild(img);
       p.msg.textContent = "";
     });

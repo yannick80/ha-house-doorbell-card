@@ -216,12 +216,47 @@ test("no fresh picture: said after a while", () => {
   assert.match(s.text(), /Kein aktuelles Bild/);
 });
 
-test("pickPicture: walk-up motion picture counts, snapshot replaces it", () => {
+test("motion picture first, snapshot 2 s later: only the snapshot is loaded", () => {
+  const s = setup();
+  const made = [];
+  const create = s.ctx.document.createElement;
+  s.ctx.document.createElement = (t) => { const e = create(t); if (t === "img") made.push(e); return e; };
+  now = RING + 3400;
+  s.card.hass = hass({ image: RING - 400, source: "motion" });
+  assert.equal(made.length, 0);
+  now = RING + 5000;
+  s.card.hass = hass({ image: RING + 4800, source: "snapshot" });
+  made[0].fire("load");
+  now = RING + 12000;
+  s.card.hass = hass({ image: RING + 11000, source: "snapshot" });
+  s.ctx.intervals[0].fn();
+  assert.equal(made.length, 1);
+});
+
+test("no snapshot: the motion picture after 10 s, and it stays", () => {
+  const s = setup();
+  const made = [];
+  const create = s.ctx.document.createElement;
+  s.ctx.document.createElement = (t) => { const e = create(t); if (t === "img") made.push(e); return e; };
+  now = RING + 3400;
+  s.card.hass = hass({ image: RING - 400, source: "motion" });
+  now = RING + 10500;
+  s.ctx.intervals[0].fn();
+  assert.equal(made.length, 1);
+  made[0].fire("load");
+  now = RING + 14000;
+  s.card.hass = hass({ image: RING + 13000, source: "snapshot" });
+  assert.equal(made.length, 1);
+});
+
+test("pickPicture: walk-up motion picture counts, but waits for a snapshot", () => {
   const { pickPicture } = load();
   const cam = (o) => hass(o).states[CAM];
-  const walk = pickPicture(cam({ image: RING - 3000 }), RING, null, RING + 1000);
+  assert.equal(pickPicture(cam({ image: RING - 3000 }), RING, null, RING + 1000), null);
+  const walk = pickPicture(cam({ image: RING - 3000 }), RING, null, RING + 10000);
   assert.equal(walk.source, "motion");
-  assert.equal(pickPicture(cam({ image: RING - 11000 }), RING, null, RING + 1000), null);
+  assert.equal(pickPicture(cam({ image: RING - 3000, source: "" }), RING, null, RING + 1000).source, "");
+  assert.equal(pickPicture(cam({ image: RING - 11000 }), RING, null, RING + 10000), null);
   assert.equal(pickPicture(cam({ image: RING + 5000, source: "snapshot" }), RING, walk, RING + 6000).source, "snapshot");
   assert.equal(pickPicture(undefined, RING, null, RING), null);
 });
