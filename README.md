@@ -2,6 +2,8 @@
 
 An invisible Home Assistant dashboard card that shows a pop-up with a fresh camera picture when a doorbell rings. Made for wall displays.
 
+![Pop-up: the front door is ringing (drawn visitor)](docs/preview.png)
+
 - Opens on every screen that shows the dashboard, or only for the users you name.
 - Shows a picture only if it belongs to this ring, never an old one.
 - A tap closes it, otherwise it closes after 60 seconds. Each ring opens it once.
